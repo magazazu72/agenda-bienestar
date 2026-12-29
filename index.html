@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f4c5c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mi Agenda" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>Agenda de Bienestar — Enfoque & Metas</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(160deg, #eef6f7 0%, #f7f3f5 52%, #f9e9ed 100%);
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-2: #f1f6f7;
+      --card: #ffffff;
+      --ink: #17323a;
+      --muted: #587078;
+      --border: #dce7ea;
+      --teal: #0f4c5c;
+      --teal-mid: #1f7a8c;
+      --rose: #d98c9a;
+      --rose-soft: #f5dce2;
+      --rose-deep: #b86678;
+      --accent-grad: linear-gradient(135deg, #0f4c5c 0%, #247b88 55%, #d98c9a 100%);
+      --shadow: 0 10px 28px rgba(15, 76, 92, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--bg-grad);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 12px 84px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 14px 16px 10px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+    }
+
+    .topbar-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.4rem;
+      line-height: 1.05;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 5px 11px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform .12s ease, box-shadow .15s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); }
+    .pill-btn.primary {
+      background: var(--accent-grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 6px 16px rgba(15, 76, 92, 0.22);
+    }
+    .pill-btn.rose-soft {
+      background: var(--rose-soft);
+      color: var(--teal);
+      border-color: rgba(217, 140, 154, 0.45);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .tab.active {
+      background: var(--accent-grad);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(15, 76, 92, 0.22);
+    }
+
+    .view { display: none; margin-top: 14px; }
+    .view.active { display: block; }
+
+    .hero-banner {
+      background: var(--accent-grad);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .hero-banner h2 { margin: 0 0 6px; font-family: Georgia, serif; font-size: 1.4rem; font-weight: 500; }
+    .hero-banner p { margin: 0; opacity: 0.96; font-size: 0.94rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+    .card h3 {
+      margin: 0 0 10px;
+      font-family: Georgia, serif;
+      font-size: 1.24rem;
+      font-weight: 500;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+
+    .date-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin: 10px 0 4px;
+    }
+    .day-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 13px;
+      padding: 7px 2px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .day-pill.active {
+      background: var(--accent-grad);
+      color: #fff;
+      border-color: transparent;
+    }
+    .day-pill span { display: block; font-size: 0.7rem; opacity: 0.85; }
+    .day-pill strong { font-size: 0.96rem; }
+
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    input[type="text"], input[type="url"], input[type="time"], input[type="date"], textarea, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 15px;
+      border: 1px solid var(--border);
+      background: #fbfdfd;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    textarea { min-height: 78px; resize: vertical; }
+
+    .ritual-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .ritual-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+    .ritual-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.82rem;
+      flex: 0 0 auto;
+    }
+    .ritual-box.done .ritual-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .check-item label { display: flex; align-items: center; gap: 10px; flex: 1; cursor: pointer; }
+    .check-item.done label span { text-decoration: line-through; opacity: 0.65; }
+    .tag {
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--rose-soft);
+      color: var(--teal);
+      font-weight: 600;
+    }
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px 7px;
+      border-radius: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-grad);
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+
+    .vision-img {
+      width: 100%;
+      height: 162px;
+      object-fit: cover;
+      border-radius: 15px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .ring-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0; }
+    .ring {
+      width: 132px; height: 132px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: conic-gradient(var(--teal-mid) var(--pct, 0%), var(--rose-soft) 0);
+      position: relative;
+    }
+    .ring::before {
+      content: "";
+      width: 100px; height: 100px; border-radius: 50%;
+      background: var(--card);
+      position: absolute;
+    }
+    .ring-val { position: relative; font-size: 1.45rem; font-weight: 700; font-family: Georgia, serif; color: var(--teal); }
+
+    .habit-table-wrap { overflow-x: auto; }
+    table.habit-grid { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    table.habit-grid th, table.habit-grid td {
+      border: 1px solid var(--border);
+      padding: 5px;
+      text-align: center;
+      min-width: 26px;
+    }
+    table.habit-grid th:first-child, table.habit-grid td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: var(--card);
+      min-width: 150px;
+      font-weight: 600;
+    }
+    .h-dot {
+      width: 18px; height: 18px; border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      display: inline-grid; place-items: center;
+      font-size: 0.7rem;
+    }
+    .h-dot.on { background: var(--accent-grad); color: #fff; border-color: transparent; }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+    .cal-cell {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      min-height: 68px;
+      padding: 5px;
+      font-size: 0.74rem;
+    }
+    .cal-cell strong { display: block; margin-bottom: 3px; }
+    .event-chip {
+      background: var(--accent-grad);
+      color: #fff;
+      border-radius: 5px;
+      padding: 2px 4px;
+      font-size: 0.65rem;
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      gap: 3px;
+    }
+
+    .mood-row { display: flex; gap: 8px; }
+    .mood-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .mood-btn.active { border-color: var(--teal); background: var(--rose-soft); }
+
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      right: 18px;
+      background: var(--teal);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all .2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+      z-index: 40;
+      box-shadow: 0 -8px 24px rgba(15, 76, 92, 0.08);
+    }
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .bnav-btn.active {
+      color: var(--teal);
+      background: var(--rose-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-head">
+        <h1 class="brand-title">Agenda de<br>Bienestar</h1>
+        <div class="meta-pills">
+          <div class="badge-pill">Enfoque &amp;<br>Metas</div>
+          <div class="badge-pill" id="headerDateText">Martes 29 de<br>diciembre</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="pill-btn" id="exportBtn" type="button">Exportar</button>
+          <label class="pill-btn" style="cursor:pointer;">
+            Importar
+            <input type="file" id="importInput" accept="application/json" style="display:none;" />
+          </label>
+        </div>
+      </div>
+      <nav class="nav-tabs" id="navTabs">
+        <button class="tab" data-view="inicio">Inicio</button>
+        <button class="tab" data-view="vision">Visión</button>
+        <button class="tab active" data-view="hoy">Hoy</button>
+        <button class="tab" data-view="semana">Semana</button>
+        <button class="tab" data-view="mes">Mes</button>
+        <button class="tab" data-view="habitos">Hábitos</button>
+        <button class="tab" data-view="metas">Metas</button>
+        <button class="tab" data-view="diario">Diario</button>
+        <button class="tab" data-view="ajustes">Ajustes</button>
+      </nav>
+    </header>
+
+    <section class="view" id="view-inicio">
+      <div class="hero-banner">
+        <h2>Bienvenida a tu espacio de enfoque</h2>
+        <p id="heroAffirmation"></p>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Metas del año <span class="tag" id="kpiGoalsCount">0</span></h3>
+          <p class="muted">Conectadas directo con tu Vision Board y tus hábitos.</p>
+          <div id="inicioGoalsList"></div>
+        </div>
+        <div class="card">
+          <h3>Ritual de hoy <span class="tag" id="kpiRitual">0/2</span></h3>
+          <div id="inicioRitualList"></div>
+        </div>
+        <div class="card">
+          <h3>Cumplimiento semanal <span class="tag" id="kpiHabitPct">0%</span></h3>
+          <div class="progress-bar"><div class="progress-fill" id="kpiHabitBar"></div></div>
+          <p class="muted" id="kpiTop3Summary"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-vision">
+      <div class="card">
+        <h3>Vision Board conectado a tus Metas</h3>
+        <p class="muted">Cada tarjeta muestra tu meta del año, su imagen y los hábitos que te acercan a cumplirla.</p>
+      </div>
+      <div class="grid-2" id="visionGrid"></div>
+    </section>
+
+    <section class="view active" id="view-hoy">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <h3 style="margin:0;">Hoy <span class="muted" id="hoyDateLabel"></span></h3>
+          <div class="row" style="margin:0;">
+            <button class="pill-btn" id="prevDayBtn" type="button">Anterior</button>
+            <button class="pill-btn primary" id="todayBtn" type="button">Hoy</button>
+            <button class="pill-btn" id="nextDayBtn" type="button">Siguiente</button>
+          </div>
+        </div>
+        <div class="date-strip" id="dayStrip"></div>
+      </div>
+
+      <div class="card">
+        <h3>Ritual matutino</h3>
+        <div class="ritual-box" id="ritualMedBox">
+          <label class="ritual-head">
+            <input type="checkbox" id="chkMed" style="display:none;" />
+            <span class="ritual-dot" id="dotMed">♥</span>
+            <span class="ritual-text">Meditar 5 minutos a la mañana</span>
+          </label>
+        </div>
+        <div class="ritual-box" id="ritualAudioBox">
+          <label class="ritual-head">
+            <input type="checkbox" id="chkAudio" style="display:none;" />
+            <span class="ritual-dot" id="dotAudio">♥</span>
+            <span class="ritual-text">Escuchar subliminal o rampage</span>
+          </label>
+          <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px; align-items:flex-start;">
+            <a class="pill-btn rose-soft" id="audioLinkBtn" href="#" target="_blank" rel="noopener">Abrir audio ↗</a>
+            <input type="url" id="hoyAudioInput" placeholder="https://..." />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Tres cosas que agradezco del día</h3>
+        <div id="hoyGratitudeInputs"></div>
+
+        <h3 style="margin-top:16px;">Lo mejor que me pasó en el día</h3>
+        <textarea id="hoyBestOfDay" placeholder="Escribí lo mejor que te pasó hoy..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>5 Afirmaciones del mes</h3>
+          <div id="hoyAffirmations"></div>
+        </div>
+        <div class="card">
+          <h3>Top 3 tareas del día</h3>
+          <div id="hoyTop3"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hábitos rápidos de hoy</h3>
+          <div id="hoyHabitsList"></div>
+        </div>
+        <div class="card">
+          <h3>Mi plan (Agenda con horarios)</h3>
+          <div id="hoyScheduleList"></div>
+          <div class="row" style="margin-top:10px;">
+            <input type="time" id="schedTime" value="09:00" style="max-width:115px;" />
+            <input type="text" id="schedTitle" placeholder="Nueva tarea o turno médico..." />
+            <select id="schedArea" style="max-width:170px;">
+              <option value="Salud y bienestar">Salud y bienestar</option>
+              <option value="Hogar y familia">Hogar y familia</option>
+              <option value="Trabajo y dinero">Trabajo y dinero</option>
+              <option value="Crecimiento">Crecimiento</option>
+            </select>
+            <button class="pill-btn primary" id="addSchedBtn" type="button">Sumar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-semana">
+      <div class="card">
+        <h3>Agenda semanal</h3>
+        <div class="grid-3" id="weekGrid"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-mes">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Calendario mensual — Turnos y eventos</h3>
+          <div class="row">
+            <input type="date" id="eventDate" />
+            <input type="text" id="eventTitle" placeholder="Ej: Turno médico, control Bauti..." />
+            <button class="pill-btn primary" id="addEventBtn" type="button">Agendar</button>
+          </div>
+          <div class="cal-grid" id="monthCalendar"></div>
+        </div>
+        <div class="card">
+          <h3>Mis 5 afirmaciones mensuales</h3>
+          <div id="monthAffirmationsEditor"></div>
+          <button class="pill-btn primary" id="saveAffirmationsBtn" type="button">Guardar afirmaciones</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-habitos">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Esta semana</h3>
+          <div class="ring-wrap">
+            <div class="ring" id="habitRing"><div class="ring-val" id="habitRingText">0%</div></div>
+            <p class="muted" id="habitMarksCount">0 marcas esta semana</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Progreso por área</h3>
+          <div id="areaBars"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Planilla mensual de hábitos (días 1–31)</h3>
+        <div class="habit-table-wrap"><table class="habit-grid" id="habitTable"></table></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-metas">
+      <div class="card">
+        <h3>Nueva meta del año</h3>
+        <div class="row">
+          <input type="text" id="newGoalTitle" placeholder="Ej: Cambiar el auto, Bajar 10 kg, Aprender a manejar..." />
+          <select id="newGoalArea" style="max-width:190px;">
+            <option value="Salud y bienestar">Salud y bienestar</option>
+            <option value="Trabajo y dinero">Trabajo y dinero</option>
+            <option value="Hogar y familia">Hogar y familia</option>
+            <option value="Crecimiento">Crecimiento</option>
+          </select>
+          <input type="url" id="newGoalImg" placeholder="URL de imagen (opcional)" />
+          <button class="pill-btn primary" id="addGoalBtn" type="button">Crear meta</button>
+        </div>
+      </div>
+      <div class="grid-2" id="goalsList"></div>
+    </section>
+
+    <section class="view" id="view-diario">
+      <div class="card">
+        <h3>Mi diario <span class="muted" id="diarioDateLabel"></span></h3>
+        <div id="diarioGratitude"></div>
+        <label class="muted" style="display:block; margin-top:8px;">Lo mejor que me pasó en el día</label>
+        <textarea id="diarioBest"></textarea>
+        <label class="muted" style="display:block; margin-top:8px;">Lo que quiero soltar</label>
+        <textarea id="diarioRelease"></textarea>
+        <label class="muted" style="display:block; margin-top:8px;">Estado de ánimo</label>
+        <div class="mood-row" id="moodRow">
+          <button class="mood-btn" data-mood="😊" type="button">😊</button>
+          <button class="mood-btn" data-mood="😌" type="button">😌</button>
+          <button class="mood-btn" data-mood="😐" type="button">😐</button>
+          <button class="mood-btn" data-mood="😫" type="button">😫</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-ajustes">
+      <div class="card">
+        <h3>Ajustes personales</h3>
+        <label class="muted">Enlace directo a tu audio subliminal o rampage</label>
+        <input type="url" id="settingsAudioUrl" style="margin:6px 0 12px;" />
+        <div class="row">
+          <button class="pill-btn primary" id="saveSettingsBtn" type="button">Guardar enlace</button>
+          <button class="pill-btn" id="resetDemoBtn" type="button">Restaurar datos de ejemplo</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navegación principal">
+    <button class="bnav-btn" data-view="inicio" type="button"><span>✦</span><span>Inicio</span></button>
+    <button class="bnav-btn" data-view="vision" type="button"><span>◈</span><span>Visión</span></button>
+    <button class="bnav-btn active" data-view="hoy" type="button"><span>◔</span><span>Hoy</span></button>
+    <button class="bnav-btn" data-view="habitos" type="button"><span>✓</span><span>Hábitos</span></button>
+    <button class="bnav-btn" data-view="diario" type="button"><span>✎</span><span>Diario</span></button>
+  </nav>
+
+  <div class="toast" id="toast">Guardado</div>
+
+  <script>
+    const STORAGE_KEY = "agenda_bienestar_petroleo_rosa_v2";
+    const DAYS_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+    const MONTHS_ES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+    const WEEKDAYS_ES = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+
+    const DEFAULT_STATE = {
+      audioUrl: "https://youtube.com/@emilianotis?si=z8N",
+      affirmations: [
+        "Merezco abundancia, salud y calma en cada paso.",
+        "Sostengo mis hábitos con constancia y amor propio.",
+        "Cada decisión de hoy acerca mis metas del año.",
+        "Mi mente está enfocada, clara y receptiva.",
+        "Agradezco el presente mientras construyo mi futuro."
+      ],
+      goals: [
+        {
+          id: "g-auto", title: "Cambiar el auto", area: "Trabajo y dinero", image: "",
+          steps: [{ id: "s1", text: "Definir ahorro mensual", done: true }, { id: "s2", text: "Comparar modelos", done: false }],
+          habits: [{ id: "h-ahorro", text: "Separar ahorro diario", area: "Trabajo y dinero" }]
+        },
+        {
+          id: "g-salud", title: "Bajar 10 kg", area: "Salud y bienestar", image: "",
+          steps: [{ id: "s3", text: "Armar menú semanal", done: true }, { id: "s4", text: "Control mensual", done: false }],
+          habits: [{ id: "h-camina", text: "Caminar 20 minutos", area: "Salud y bienestar" }, { id: "h-agua", text: "Tomar 2 litros de agua", area: "Salud y bienestar" }]
+        },
+        {
+          id: "g-manejar", title: "Aprender a manejar el auto", area: "Crecimiento", image: "",
+          steps: [{ id: "s5", text: "Repasar normativa", done: true }, { id: "s6", text: "Clases prácticas", done: false }],
+          habits: [{ id: "h-lectura", text: "Leer 30 min / teoría", area: "Crecimiento" }]
+        }
+      ],
+      days: {
+        "2026-12-29": {
+          ritual: { meditate: true, audio: true },
+          top3: [
+            { text: "Tomar 2 litros de agua", done: false },
+            { text: "Limpiar la pieza de Bauti", done: false },
+            { text: "Sacar turno médico", done: false }
+          ],
+          gratitude: [
+            "La risa de Bauti a la mañana.",
+            "Un rato de calma con un cafecito.",
+            "Sentirme motivada con mis metas."
+          ],
+          bestOfDay: "Organizar mi agenda y dar un paso claro hacia mis objetivos.",
+          release: "",
+          mood: "😊",
+          schedule: [{ id: "sc1", time: "09:00", title: "Bloque de foco", area: "Trabajo y dinero", done: false }]
+        }
+      },
+      weekTasks: { Lun: [], Mar: [], Mié: [], Jue: [], Vie: [], Sáb: [], Dom: [] },
+      events: [],
+      habitLog: {}
+    };
+
+    function isoDate(d) { return d.toISOString().slice(0, 10); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
+      } catch { return structuredClone(DEFAULT_STATE); }
+    }
+
+    let state = loadState();
+    let selectedDate = "2026-12-29";
+
+    function saveState(msg = "Guardado") {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      showToast(msg);
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove("show"), 1500);
+    }
+
+    function ensureDay(dateStr) {
+      if (!state.days[dateStr]) {
+        state.days[dateStr] = {
+          ritual: { meditate: false, audio: false },
+          top3: [
+            { text: "Tomar 2 litros de agua", done: false },
+            { text: "Limpiar la pieza de Bauti", done: false },
+            { text: "Sacar turno médico", done: false }
+          ],
+          gratitude: ["", "", ""],
+          bestOfDay: "",
+          release: "",
+          mood: "😊",
+          schedule: []
+        };
+      }
+      return state.days[dateStr];
+    }
+
+    function allHabits() {
+      const list = [];
+      state.goals.forEach(g => (g.habits || []).forEach(h => list.push({ ...h, goalTitle: g.title })));
+      return list;
+    }
+
+    function activateView(viewName) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+      document.querySelectorAll(".bnav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === viewName));
+      document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + viewName));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => activateView(btn.dataset.view)));
+    document.querySelectorAll(".bnav-btn").forEach(btn => btn.addEventListener("click", () => activateView(btn.dataset.view)));
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "agenda-bienestar-respaldo.json";
+      a.click();
+    });
+
+    document.getElementById("importInput").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try { state = Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(r.result)); saveState("Respaldo importado"); }
+        catch { showToast("Archivo JSON inválido"); }
+      };
+      r.readAsText(f);
+    });
+
+    function formatHeaderDate(iso) {
+      const d = new Date(iso + "T12:00:00");
+      return `${WEEKDAYS_ES[d.getDay()]} ${d.getDate()} de<br>${MONTHS_ES[d.getMonth()]}`;
+    }
+
+    function renderAll() {
+      const day = ensureDay(selectedDate);
+      const habits = allHabits();
+
+      document.getElementById("headerDateText").innerHTML = formatHeaderDate(selectedDate);
+      document.getElementById("hoyDateLabel").textContent = "— " + selectedDate;
+      document.getElementById("diarioDateLabel").textContent = "— " + selectedDate;
+
+      document.getElementById("heroAffirmation").textContent = "“" + (state.affirmations[0] || "") + "”";
+      document.getElementById("kpiGoalsCount").textContent = state.goals.length;
+      document.getElementById("inicioGoalsList").innerHTML = state.goals.map(g => {
+        const done = g.steps.filter(s => s.done).length;
+        const pct = g.steps.length ? Math.round((done / g.steps.length) * 100) : 0;
+        return `<div style="margin-bottom:10px;"><strong>${escapeHtml(g.title)}</strong> <span class="muted">(${pct}%)</span><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+      }).join("");
+      const rCount = (day.ritual.meditate ? 1 : 0) + (day.ritual.audio ? 1 : 0);
+      document.getElementById("kpiRitual").textContent = `${rCount}/2`;
+      document.getElementById("inicioRitualList").innerHTML = `
+        <div class="check-item ${day.ritual.meditate ? "done" : ""}"><label><span>Meditar 5 minutos</span></label></div>
+        <div class="check-item ${day.ritual.audio ? "done" : ""}"><label><span>Escuchar subliminal / rampage</span></label></div>
+      `;
+      const weekPct = computeWeekPct();
+      document.getElementById("kpiHabitPct").textContent = weekPct.pct + "%";
+      document.getElementById("kpiHabitBar").style.width = weekPct.pct + "%";
+      document.getElementById("kpiTop3Summary").textContent = `Top 3 tareas: ${day.top3.filter(t => t.done).length}/3 completadas.`;
+
+      const base = new Date(selectedDate + "T12:00:00");
+      const dow = (base.getDay() + 6) % 7;
+      const monday = new Date(base);
+      monday.setDate(base.getDate() - dow);
+      document.getElementById("dayStrip").innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const iso = isoDate(d);
+        return `<button class="day-pill ${iso === selectedDate ? "active" : ""}" onclick="selectDate('${iso}')"><span>${DAYS_ES[i]}</span><strong>${d.getDate()}</strong></button>`;
+      }).join("");
+
+      const medBox = document.getElementById("ritualMedBox");
+      const audBox = document.getElementById("ritualAudioBox");
+      medBox.classList.toggle("done", !!day.ritual.meditate);
+      audBox.classList.toggle("done", !!day.ritual.audio);
+      document.getElementById("dotMed").textContent = day.ritual.meditate ? "✓" : "♥";
+      document.getElementById("dotAudio").textContent = day.ritual.audio ? "✓" : "♥";
+      document.getElementById("chkMed").checked = !!day.ritual.meditate;
+      document.getElementById("chkAudio").checked = !!day.ritual.audio;
+      document.getElementById("audioLinkBtn").href = state.audioUrl || "https://youtube.com";
+      const audInp = document.getElementById("hoyAudioInput");
+      audInp.value = state.audioUrl || "";
+      audInp.onchange = e => { state.audioUrl = e.target.value.trim() || "https://youtube.com"; saveState("Audio actualizado"); };
+
+      const gratHtml = [0, 1, 2].map(i => `
+        <input type="text" placeholder="Agradezco ${i + 1}..." value="${escapeHtml(day.gratitude[i] || "")}" onchange="setGratitude(${i}, this.value)" style="margin-bottom:8px;" />
+      `).join("");
+      document.getElementById("hoyGratitudeInputs").innerHTML = gratHtml;
+      document.getElementById("diarioGratitude").innerHTML = gratHtml;
+
+      const bHoy = document.getElementById("hoyBestOfDay");
+      const bDia = document.getElementById("diarioBest");
+      bHoy.value = day.bestOfDay || "";
+      bDia.value = day.bestOfDay || "";
+      bHoy.onchange = e => { day.bestOfDay = e.target.value; saveState(); };
+      bDia.onchange = e => { day.bestOfDay = e.target.value; saveState(); };
+
+      const rel = document.getElementById("diarioRelease");
+      rel.value = day.release || "";
+      rel.onchange = e => { day.release = e.target.value; saveState(); };
+
+      document.querySelectorAll(".mood-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.mood === day.mood);
+        b.onclick = () => { day.mood = b.dataset.mood; saveState(); };
+      });
+
+      document.getElementById("hoyAffirmations").innerHTML = state.affirmations.map((a, i) =>
+        `<div class="check-item"><label><span><strong>${i + 1}.</strong> ${escapeHtml(a)}</span></label></div>`
+      ).join("");
+      document.getElementById("hoyTop3").innerHTML = day.top3.map((t, i) => `
+        <div class="check-item ${t.done ? "done" : ""}">
+          <label>
+            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTop3(${i})" />
+            <input type="text" value="${escapeHtml(t.text)}" onchange="editTop3(${i}, this.value)" style="border:none;background:transparent;padding:2px 4px;" />
+          </label>
+        </div>
+      `).join("");
+
+      document.getElementById("hoyHabitsList").innerHTML = habits.map(h => {
+        const key = `${selectedDate}__${h.id}`;
+        const on = !!state.habitLog[key];
+        return `<div class="check-item ${on ? "done" : ""}"><label><input type="checkbox" ${on ? "checked" : ""} onchange="toggleHabit('${h.id}','${selectedDate}')"><span>${escapeHtml(h.text)}</span></label><span class="tag">${escapeHtml(h.area)}</span></div>`;
+      }).join("");
+      document.getElementById("hoyScheduleList").innerHTML = day.schedule.map(sc => `
+        <div class="check-item ${sc.done ? "done" : ""}">
+          <label><input type="checkbox" ${sc.done ? "checked" : ""} onchange="toggleSched('${sc.id}')"><strong>${sc.time}</strong> <span>${escapeHtml(sc.title)}</span></label>
+          <button class="icon-btn" onclick="delSched('${sc.id}')">✕</button>
+        </div>
+      `).join("");
+
+      renderGoalsAndVision();
+      renderWeek();
+      renderMonth();
+      renderHabits(habits, weekPct);
+      document.getElementById("settingsAudioUrl").value = state.audioUrl || "";
+    }
+
+    function renderGoalsAndVision() {
+      const html = state.goals.map(g => {
+        const done = g.steps.filter(s => s.done).length;
+        const pct = g.steps.length ? Math.round((done / g.steps.length) * 100) : 0;
+        return `
+          <div class="card">
+            ${g.image ? `<img class="vision-img" src="${escapeHtml(g.image)}" alt="${escapeHtml(g.title)}" />` : `<div class="vision-img" style="display:grid;place-items:center;color:var(--muted);">Sin imagen — agregá URL o subí foto</div>`}
+            <div class="row" style="justify-content:space-between;"><h3 style="margin:0;">${escapeHtml(g.title)}</h3><span class="tag">${escapeHtml(g.area)}</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <p class="muted">Avance: ${pct}%</p>
+            <div class="row">
+              <input type="url" placeholder="Pegar URL de imagen..." onchange="setGoalImg('${g.id}', this.value)" />
+              <label class="pill-btn" style="cursor:pointer;">Subir foto<input type="file" accept="image/*" style="display:none;" onchange="uploadGoalImg('${g.id}', this)" /></label>
+            </div>
+            ${g.steps.map(s => `<div class="check-item ${s.done ? "done" : ""}"><label><input type="checkbox" ${s.done ? "checked" : ""} onchange="toggleStep('${g.id}','${s.id}')"><span>${escapeHtml(s.text)}</span></label></div>`).join("")}
+            <div class="row">
+              <input type="text" id="step-${g.id}" placeholder="Nuevo paso..." />
+              <button class="pill-btn" onclick="addStep('${g.id}')">Sumar paso</button>
+            </div>
+            ${(g.habits || []).map(h => `<div class="check-item"><span>• ${escapeHtml(h.text)}</span><button class="icon-btn" onclick="delGoalHabit('${g.id}','${h.id}')">✕</button></div>`).join("")}
+            <div class="row">
+              <input type="text" id="ghab-${g.id}" placeholder="Vincular hábito..." />
+              <button class="pill-btn primary" onclick="addGoalHabit('${g.id}')">Vincular</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("visionGrid").innerHTML = html;
+      document.getElementById("goalsList").innerHTML = html;
+    }
+
+    function renderWeek() {
+      document.getElementById("weekGrid").innerHTML = DAYS_ES.map(d => {
+        const items = state.weekTasks[d] || [];
+        return `<div class="card" style="margin:0;"><h3>${d}</h3>${items.map((it, idx) => `<div class="check-item ${it.done ? "done" : ""}"><label><input type="checkbox" ${it.done ? "checked" : ""} onchange="toggleWeekTask('${d}',${idx})"><span>${escapeHtml(it.text)}</span></label><button class="icon-btn" onclick="delWeekTask('${d}',${idx})">✕</button></div>`).join("")}<div class="row"><input type="text" id="wk-${d}" placeholder="Tarea..." /><button class="pill-btn primary" onclick="addWeekTask('${d}')">+</button></div></div>`;
+      }).join("");
+    }
+
+    function renderMonth() {
+      const base = new Date(selectedDate + "T12:00:00");
+      const y = base.getFullYear(), m = base.getMonth();
+      const firstDay = (new Date(y, m, 1).getDay() + 6) % 7;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let cells = "";
+      for (let i = 0; i < firstDay; i++) cells += `<div class="cal-cell" style="opacity:.35;"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const evs = state.events.filter(e => e.date === iso);
+        cells += `<div class="cal-cell"><strong>${d}</strong>${evs.map(e => `<div class="event-chip"><span>${escapeHtml(e.title)}</span><span style="cursor:pointer;" onclick="delEvent('${e.id}')">×</span></div>`).join("")}</div>`;
+      }
+      document.getElementById("monthCalendar").innerHTML = cells;
+      document.getElementById("monthAffirmationsEditor").innerHTML = state.affirmations.map(a => `<input type="text" class="aff-input" value="${escapeHtml(a)}" style="margin-bottom:8px;" />`).join("");
+    }
+
+    function computeWeekPct() {
+      const habits = allHabits();
+      if (!habits.length) return { pct: 0, marks: 0 };
+      const base = new Date(selectedDate + "T12:00:00");
+      const dow = (base.getDay() + 6) % 7;
+      const monday = new Date(base); monday.setDate(base.getDate() - dow);
+      let marks = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday); d.setDate(monday.getDate() + i);
+        const iso = isoDate(d);
+        habits.forEach(h => { if (state.habitLog[`${iso}__${h.id}`]) marks++; });
+      }
+      return { pct: Math.round((marks / (habits.length * 7)) * 100), marks };
+    }
+
+    function renderHabits(habits, weekPct) {
+      document.getElementById("habitRing").style.setProperty("--pct", weekPct.pct + "%");
+      document.getElementById("habitRingText").textContent = weekPct.pct + "%";
+      document.getElementById("habitMarksCount").textContent = `${weekPct.marks} marcas esta semana`;
+      const areas = ["Salud y bienestar", "Trabajo y dinero", "Hogar y familia", "Crecimiento"];
+      document.getElementById("areaBars").innerHTML = areas.map(ar => {
+        const ah = habits.filter(h => h.area === ar);
+        const on = ah.filter(h => state.habitLog[`${selectedDate}__${h.id}`]).length;
+        const pct = ah.length ? Math.round((on / ah.length) * 100) : 0;
+        return `<div style="margin-bottom:10px;"><div class="row" style="justify-content:space-between;margin:0;"><span>${ar}</span><strong>${pct}%</strong></div><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+      }).join("");
+      const base = new Date(selectedDate + "T12:00:00");
+      const y = base.getFullYear(), m = base.getMonth();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      let head = "<tr><th>Hábito</th>" + Array.from({ length: daysInMonth }, (_, i) => `<th>${i + 1}</th>`).join("") + "</tr>";
+      let body = habits.map(h => "<tr><td>" + escapeHtml(h.text) + "</td>" + Array.from({ length: daysInMonth }, (_, i) => {
+        const iso = `${y}-${String(m + 1).padStart(2, "0")}-${String(i + 1).padStart(2, "0")}`;
+        const on = !!state.habitLog[`${iso}__${h.id}`];
+        return `<td><button class="h-dot ${on ? "on" : ""}" onclick="toggleHabit('${h.id}','${iso}')">${on ? "✓" : ""}</button></td>`;
+      }).join("") + "</tr>").join("");
+      document.getElementById("habitTable").innerHTML = head + body;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    window.selectDate = iso => { selectedDate = iso; renderAll(); };
+    document.getElementById("prevDayBtn").onclick = () => { const d = new Date(selectedDate + "T12:00:00"); d.setDate(d.getDate() - 1); selectedDate = isoDate(d); renderAll(); };
+    document.getElementById("nextDayBtn").onclick = () => { const d = new Date(selectedDate + "T12:00:00"); d.setDate(d.getDate() + 1); selectedDate = isoDate(d); renderAll(); };
+    document.getElementById("todayBtn").onclick = () => { selectedDate = "2026-12-29"; renderAll(); };
+
+    document.getElementById("chkMed").onchange = () => { const d = ensureDay(selectedDate); d.ritual.meditate = !d.ritual.meditate; saveState(); };
+    document.getElementById("chkAudio").onchange = () => { const d = ensureDay(selectedDate); d.ritual.audio = !d.ritual.audio; saveState(); };
+    window.toggleTop3 = i => { const d = ensureDay(selectedDate); d.top3[i].done = !d.top3[i].done; saveState(); };
+    window.editTop3 = (i, v) => { const d = ensureDay(selectedDate); d.top3[i].text = v; saveState(); };
+    window.setGratitude = (i, v) => { const d = ensureDay(selectedDate); d.gratitude[i] = v; saveState(); };
+    window.toggleHabit = (hid, iso) => { const k = `${iso}__${hid}`; state.habitLog[k] = !state.habitLog[k]; saveState(); };
+
+    document.getElementById("addSchedBtn").onclick = () => {
+      const title = document.getElementById("schedTitle").value.trim();
+      if (!title) return;
+      ensureDay(selectedDate).schedule.push({ id: "sc-" + Date.now(), time: document.getElementById("schedTime").value || "09:00", title, area: document.getElementById("schedArea").value, done: false });
+      document.getElementById("schedTitle").value = "";
+      saveState("Tarea agendada");
+    };
+    window.toggleSched = id => { const s = ensureDay(selectedDate).schedule.find(x => x.id === id); if (s) s.done = !s.done; saveState(); };
+    window.delSched = id => { const d = ensureDay(selectedDate); d.schedule = d.schedule.filter(x => x.id !== id); saveState(); };
+
+    window.addWeekTask = day => { const inp = document.getElementById("wk-" + day); if (!inp.value.trim()) return; state.weekTasks[day].push({ text: inp.value.trim(), done: false }); inp.value = ""; saveState(); };
+    window.toggleWeekTask = (day, idx) => { state.weekTasks[day][idx].done = !state.weekTasks[day][idx].done; saveState(); };
+    window.delWeekTask = (day, idx) => { state.weekTasks[day].splice(idx, 1); saveState(); };
+
+    document.getElementById("addEventBtn").onclick = () => {
+      const title = document.getElementById("eventTitle").value.trim();
+      if (!title) return;
+      state.events.push({ id: "ev-" + Date.now(), date: document.getElementById("eventDate").value || selectedDate, title });
+      document.getElementById("eventTitle").value = "";
+      saveState("Evento agendado");
+    };
+    window.delEvent = id => { state.events = state.events.filter(e => e.id !== id); saveState(); };
+
+    document.getElementById("saveAffirmationsBtn").onclick = () => {
+      state.affirmations = Array.from(document.querySelectorAll(".aff-input")).map(i => i.value.trim() || "Afirmación personal").slice(0, 5);
+      saveState("Afirmaciones guardadas");
+    };
+
+    document.getElementById("addGoalBtn").onclick = () => {
+      const title = document.getElementById("newGoalTitle").value.trim();
+      if (!title) return;
+      state.goals.push({ id: "g-" + Date.now(), title, area: document.getElementById("newGoalArea").value, image: document.getElementById("newGoalImg").value.trim(), steps: [], habits: [] });
+      document.getElementById("newGoalTitle").value = ""; document.getElementById("newGoalImg").value = "";
+      saveState("Meta creada");
+    };
+    window.setGoalImg = (id, url) => { const g = state.goals.find(x => x.id === id); if (g) { g.image = url.trim(); saveState("Imagen actualizada"); } };
+    window.uploadGoalImg = (id, input) => { const f = input.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const g = state.goals.find(x => x.id === id); if (g) { g.image = r.result; saveState("Foto cargada"); } }; r.readAsDataURL(f); };
+    window.toggleStep = (gid, sid) => { const s = state.goals.find(x => x.id === gid)?.steps.find(x => x.id === sid); if (s) s.done = !s.done; saveState(); };
+    window.addStep = gid => { const inp = document.getElementById("step-" + gid); if (!inp.value.trim()) return; state.goals.find(x => x.id === gid).steps.push({ id: "s-" + Date.now(), text: inp.value.trim(), done: false }); saveState("Paso agregado"); };
+    window.addGoalHabit = gid => { const inp = document.getElementById("ghab-" + gid); if (!inp.value.trim()) return; const g = state.goals.find(x => x.id === gid); g.habits.push({ id: "h-" + Date.now(), text: inp.value.trim(), area: g.area }); saveState("Hábito vinculado"); };
+    window.delGoalHabit = (gid, hid) => { const g = state.goals.find(x => x.id === gid); if (g) g.habits = g.habits.filter(h => h.id !== hid); saveState(); };
+
+    document.getElementById("saveSettingsBtn").onclick = () => { state.audioUrl = document.getElementById("settingsAudioUrl").value.trim() || "https://youtube.com"; saveState("Enlace guardado"); };
+    document.getElementById("resetDemoBtn").onclick = () => { state = structuredClone(DEFAULT_STATE); saveState("Datos restaurados"); };
+
+    renderAll();
+  </script>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
